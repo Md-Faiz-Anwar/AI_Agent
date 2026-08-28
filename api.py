@@ -10,19 +10,13 @@ from agent import run_agent, system_message
 app = FastAPI()
 
 
-# Allow frontend to communicate with backend
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-)
-
-app.mount(
-    "/static",
-    StaticFiles(directory="frontend"),
-    name="static"
 )
 
 
@@ -39,9 +33,16 @@ messages = [
 ]
 
 
+# Serve frontend files
+app.mount(
+    "/static",
+    StaticFiles(directory="frontend"),
+    name="static"
+)
+
+
 @app.get("/")
 def home():
-
     return FileResponse("frontend/index.html")
 
 
