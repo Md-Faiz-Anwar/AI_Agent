@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,46 +9,960 @@
     <title>AI Agent</title>
 
     <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.3.1/dist/purify.min.js"></script>
+
+    <style>
+        /* PROFILE SETTINGS MODAL */
+
+        .profile-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+
+        .profile-modal-overlay.active {
+            display: flex;
+        }
+
+        .profile-modal {
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--card-bg, #ffffff);
+            color: var(--text-color, #171717);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        .profile-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .profile-modal-header h2 {
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .profile-close {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: inherit;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .profile-close:hover {
+            background: rgba(128, 128, 128, 0.15);
+        }
+
+        .profile-modal-avatar {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7558ee, #a78bfa);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            font-weight: 700;
+            margin: 0 auto 12px;
+        }
+
+        .profile-user-summary {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .profile-user-summary h3 {
+            margin: 0 0 5px;
+            font-size: 18px;
+        }
+
+        .profile-user-summary p {
+            margin: 0;
+            opacity: 0.65;
+            font-size: 13px;
+        }
+
+        .profile-form-group {
+            margin-bottom: 17px;
+        }
+
+        .profile-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .profile-form-group input {
+            width: 100%;
+            height: 44px;
+            padding: 0 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            outline: none;
+            background: transparent;
+            color: inherit;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .profile-form-group input:focus {
+            border-color: #7558ee;
+            box-shadow: 0 0 0 3px rgba(117, 88, 238, 0.12);
+        }
+
+        .profile-save-button {
+            width: 100%;
+            height: 44px;
+            border: none;
+            border-radius: 9px;
+            background: #7558ee;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .profile-save-button:hover {
+            background: #6244d5;
+        }
+
+        .profile-save-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .profile-section-divider {
+            border: none;
+            border-top: 1px solid rgba(128, 128, 128, 0.25);
+            margin: 25px 0;
+        }
+
+        .profile-section-title {
+            font-size: 16px;
+            margin: 0 0 17px;
+        }
+
+        .profile-message {
+            display: none;
+            padding: 11px 13px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .profile-message.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .profile-message.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .profile-actions button {
+            flex: 1;
+        }
+
+        .profile-logout-button {
+            height: 44px;
+            border: 1px solid rgba(128, 128, 128, 0.35);
+            border-radius: 9px;
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        @media (max-width: 480px) {
+            .profile-modal {
+                padding: 20px;
+            }
+        }
+
+
+        /* EXPORT CHAT BUTTONS */
+
+        .export-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .export-button {
+            padding: 9px 13px;
+            border: 1px solid rgba(128, 128, 128, 0.3);
+            border-radius: 8px;
+            background: transparent;
+            color: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .export-button:hover {
+            background: rgba(128, 128, 128, 0.12);
+        }
+
+        @media (max-width: 600px) {
+            .export-buttons {
+                gap: 5px;
+            }
+
+            .export-button {
+                padding: 7px 9px;
+                font-size: 11px;
+            }
+        }
+
+    </style>
+
 </head>
 
 <body>
 
-    <div class="chat-container">
+    <div class="app-container">
 
-        <header>
-            <h1>🤖 AI Agent</h1>
-            <p>Your personal AI assistant</p>
-        </header>
+        <aside class="sidebar">
 
+            <div class="sidebar-top">
 
-        <main id="chat-box">
+                <div class="brand">
+                    <div class="brand-icon">✦</div>
+                    <span>AI Agent</span>
+                </div>
 
-            <div class="message ai-message">
-                Hello! How can I help you?
+                <button class="new-chat-button" id="new-chat-button">
+                    ➕ NEW CHAT
+                </button>
+
             </div>
+
+            <div class="sidebar-section">
+
+                <p class="sidebar-heading">YOUR CHATS</p>
+
+                <div id="chat-history" class="chat-history"></div>
+
+            </div>
+
+            <div class="sidebar-bottom">
+
+                <div class="user-profile">
+
+                    <div class="profile-avatar" id="profile-avatar">U</div>
+
+                    <div class="profile-info">
+                        <strong id="profile-name">My Account</strong>
+                        <span id="profile-email">Personal Workspace</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="profile-menu"
+                        id="open-profile-settings"
+                        title="Profile Settings"
+                        aria-label="Profile Settings"
+                        style="cursor:pointer; background:none; border:none; color:inherit;"
+                    >
+                        ⚙
+                    </button>
+
+                    <button
+                        type="button"
+                        class="profile-menu"
+                        onclick="logout()"
+                        title="Logout"
+                        aria-label="Logout"
+                        style="cursor:pointer; background:none; border:none; color:inherit;"
+                    >
+                        ↪
+                    </button>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <main class="main-content">
+
+            <header class="top-header">
+
+                <div class="header-left">
+                    <h2>AI Assistant</h2>
+                    <span class="status-indicator"></span>
+                    <span class="status-text">Online</span>
+                </div>
+
+                
+                <div class="header-right">
+
+                    <div class="export-buttons">
+
+                        <button
+                            type="button"
+                            class="export-button"
+                            id="export-txt-button"
+                        >
+                            ↓ TXT
+                        </button>
+
+                        <button
+                            type="button"
+                            class="export-button"
+                            id="export-pdf-button"
+                        >
+                            ↓ PDF
+                        </button>
+
+                    </div>
+
+                    <span class="header-label">Powered by AI</span>
+
+                </div>
+
+
+            </header>
+
+
+            <section class="chat-area">
+
+                <div id="chat-box" class="chat-box">
+
+                    <div class="welcome-screen">
+
+                        <div class="welcome-icon">✦</div>
+
+                        <h1>How can I help you today?</h1>
+
+                        <p>
+                            I'm your AI assistant. Ask me anything,
+                            explore ideas, or get help with your work.
+                        </p>
+
+                        <div class="suggestion-grid">
+
+                            <div class="suggestion-card">
+                                <span>💡</span>
+                                <strong>Generate ideas</strong>
+                                <p>Brainstorm creative ideas</p>
+                            </div>
+
+                            <div class="suggestion-card">
+                                <span>💻</span>
+                                <strong>Write code</strong>
+                                <p>Build and debug your code</p>
+                            </div>
+
+                            <div class="suggestion-card">
+                                <span>📚</span>
+                                <strong>Learn something</strong>
+                                <p>Understand new topics</p>
+                            </div>
+
+                            <div class="suggestion-card">
+                                <span>✍️</span>
+                                <strong>Write anything</strong>
+                                <p>Create and improve content</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="input-wrapper">
+
+                    <div class="input-area">
+
+                        <input
+                            type="text"
+                            id="user-input"
+                            placeholder="Message AI Agent..."
+                            autocomplete="off"
+                        >
+
+                        <button
+                            type="button"
+                            id="stop-button"
+                            aria-label="Stop generating"
+                            title="Stop generating"
+                            style="display: none;"
+                        >
+                            <span>■</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            id="send-button"
+                            aria-label="Send message"
+                        >
+                            ↑
+                        </button>
+
+                    </div>
+
+                    <p class="input-disclaimer">
+                        AI Agent can make mistakes. Check important information.
+                    </p>
+
+                </div>
+
+            </section>
 
         </main>
 
+    </div>
 
-        <div class="input-area">
 
-            <input
-                type="text"
-                id="user-input"
-                placeholder="Ask me anything..."
-                autocomplete="off"
-            >
+    <!-- PROFILE SETTINGS MODAL -->
 
-            <button id="send-button">
-                Send
-            </button>
+    <div class="profile-modal-overlay" id="profile-modal-overlay">
+
+        <div class="profile-modal">
+
+            <div class="profile-modal-header">
+
+                <h2>Profile Settings</h2>
+
+                <button
+                    type="button"
+                    class="profile-close"
+                    id="close-profile-settings"
+                    aria-label="Close"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <div class="profile-user-summary">
+
+                <div class="profile-modal-avatar" id="modal-profile-avatar">
+                    U
+                </div>
+
+                <h3 id="modal-profile-name">My Account</h3>
+
+                <p id="modal-profile-email">user@example.com</p>
+
+            </div>
+
+
+            <div id="profile-message" class="profile-message"></div>
+
+
+            <!-- UPDATE PROFILE -->
+
+            <h3 class="profile-section-title">Personal Information</h3>
+
+            <form id="profile-form">
+
+                <div class="profile-form-group">
+
+                    <label for="edit-name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="edit-name"
+                        placeholder="Enter your name"
+                        required
+                    >
+
+                </div>
+
+                <div class="profile-form-group">
+
+                    <label for="edit-email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="edit-email"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="profile-save-button"
+                    id="save-profile-button"
+                >
+                    Save Changes
+                </button>
+
+            </form>
+
+
+            <hr class="profile-section-divider">
+
+
+            <!-- CHANGE PASSWORD -->
+
+            <h3 class="profile-section-title">Change Password</h3>
+
+            <form id="password-form">
+
+                <div class="profile-form-group">
+
+                    <label for="current-password">Current Password</label>
+
+                    <input
+                        type="password"
+                        id="current-password"
+                        placeholder="Enter current password"
+                        required
+                    >
+
+                </div>
+
+                <div class="profile-form-group">
+
+                    <label for="new-password">New Password</label>
+
+                    <input
+                        type="password"
+                        id="new-password"
+                        placeholder="Minimum 8 characters"
+                        minlength="8"
+                        required
+                    >
+
+                </div>
+
+                <div class="profile-form-group">
+
+                    <label for="confirm-password">Confirm New Password</label>
+
+                    <input
+                        type="password"
+                        id="confirm-password"
+                        placeholder="Confirm new password"
+                        minlength="8"
+                        required
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="profile-save-button"
+                    id="change-password-button"
+                >
+                    Update Password
+                </button>
+
+            </form>
 
         </div>
 
     </div>
 
 
+    <!-- USER INFORMATION -->
+
+    <script>
+
+        const user = JSON.parse(
+            localStorage.getItem("current_user") || "null"
+        );
+
+        if (user) {
+
+            document.getElementById("profile-name").textContent = user.name;
+
+            document.getElementById("profile-email").textContent = user.email;
+
+            document.getElementById("profile-avatar").textContent =
+                user.name.charAt(0).toUpperCase();
+
+        }
+
+    </script>
+
+
+    <!-- EXISTING CHAT SCRIPT -->
+
     <script src="/static/script.js"></script>
+
+
+    <!-- PROFILE SETTINGS SCRIPT -->
+
+    <script>
+
+        const profileModal = document.getElementById("profile-modal-overlay");
+
+        const openProfileButton = document.getElementById("open-profile-settings");
+
+        const closeProfileButton = document.getElementById("close-profile-settings");
+
+        const profileForm = document.getElementById("profile-form");
+
+        const passwordForm = document.getElementById("password-form");
+
+        const profileMessage = document.getElementById("profile-message");
+
+
+        // CURRENT USER
+
+        let profileUser = JSON.parse(
+            localStorage.getItem("current_user") || "null"
+        );
+
+
+        // SHOW PROFILE DETAILS
+
+        function updateProfileDisplay(user) {
+
+            document.getElementById("profile-name").textContent = user.name;
+
+            document.getElementById("profile-email").textContent = user.email;
+
+            document.getElementById("profile-avatar").textContent =
+                user.name.charAt(0).toUpperCase();
+
+            document.getElementById("modal-profile-name").textContent = user.name;
+
+            document.getElementById("modal-profile-email").textContent = user.email;
+
+            document.getElementById("modal-profile-avatar").textContent =
+                user.name.charAt(0).toUpperCase();
+
+            document.getElementById("edit-name").value = user.name;
+
+            document.getElementById("edit-email").value = user.email;
+
+        }
+
+
+        // SHOW MESSAGE
+
+        function showProfileMessage(message, type) {
+
+            profileMessage.textContent = message;
+
+            profileMessage.className = "profile-message " + type;
+
+        }
+
+
+        // API HELPER
+
+        async function profileApiRequest(url, options = {}) {
+
+            const response = await fetch(url, {
+
+                ...options,
+
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(options.headers || {})
+                }
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.detail || "Something went wrong"
+                );
+
+            }
+
+            return data;
+
+        }
+
+
+        // OPEN PROFILE SETTINGS
+
+        openProfileButton.addEventListener("click", async () => {
+
+            if (!profileUser || !profileUser.id) {
+                return;
+            }
+
+            profileModal.classList.add("active");
+
+            profileMessage.className = "profile-message";
+
+            try {
+
+                const data = await profileApiRequest(
+                    `/users/${profileUser.id}`
+                );
+
+                profileUser = data;
+
+                localStorage.setItem(
+                    "current_user",
+                    JSON.stringify(data)
+                );
+
+                updateProfileDisplay(data);
+
+            } catch (error) {
+
+                showProfileMessage(error.message, "error");
+
+            }
+
+        });
+
+
+        // CLOSE PROFILE SETTINGS
+
+        closeProfileButton.addEventListener("click", () => {
+
+            profileModal.classList.remove("active");
+
+        });
+
+
+        // CLOSE WHEN CLICKING OUTSIDE
+
+        profileModal.addEventListener("click", (event) => {
+
+            if (event.target === profileModal) {
+
+                profileModal.classList.remove("active");
+
+            }
+
+        });
+
+
+        // UPDATE PROFILE
+
+        profileForm.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            if (!profileUser || !profileUser.id) return;
+
+            const name = document.getElementById("edit-name").value.trim();
+
+            const email = document.getElementById("edit-email").value.trim();
+
+            const saveButton = document.getElementById("save-profile-button");
+
+            if (!name || !email) {
+
+                showProfileMessage(
+                    "Please fill in all fields.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+
+            try {
+
+                const data = await profileApiRequest(
+                    `/users/${profileUser.id}/profile`,
+                    {
+                        method: "PUT",
+
+                        body: JSON.stringify({
+                            name: name,
+                            email: email
+                        })
+                    }
+                );
+
+                profileUser = data.user;
+
+                localStorage.setItem(
+                    "current_user",
+                    JSON.stringify(profileUser)
+                );
+
+                updateProfileDisplay(profileUser);
+
+                showProfileMessage(
+                    "Profile updated successfully!",
+                    "success"
+                );
+
+            } catch (error) {
+
+                showProfileMessage(error.message, "error");
+
+            } finally {
+
+                saveButton.disabled = false;
+                saveButton.textContent = "Save Changes";
+
+            }
+
+        });
+
+
+        // CHANGE PASSWORD
+
+        passwordForm.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            if (!profileUser || !profileUser.id) return;
+
+            const currentPassword =
+                document.getElementById("current-password").value;
+
+            const newPassword =
+                document.getElementById("new-password").value;
+
+            const confirmPassword =
+                document.getElementById("confirm-password").value;
+
+            const changeButton =
+                document.getElementById("change-password-button");
+
+
+            if (newPassword.length < 8) {
+
+                showProfileMessage(
+                    "New password must contain at least 8 characters.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+
+            if (newPassword !== confirmPassword) {
+
+                showProfileMessage(
+                    "New password and confirm password do not match.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+
+            if (currentPassword === newPassword) {
+
+                showProfileMessage(
+                    "New password must be different from current password.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+
+            changeButton.disabled = true;
+            changeButton.textContent = "Updating...";
+
+            try {
+
+                const data = await profileApiRequest(
+                    `/users/${profileUser.id}/password`,
+                    {
+                        method: "PUT",
+
+                        body: JSON.stringify({
+                            current_password: currentPassword,
+                            new_password: newPassword
+                        })
+                    }
+                );
+
+                passwordForm.reset();
+
+                showProfileMessage(
+                    data.message,
+                    "success"
+                );
+
+            } catch (error) {
+
+                showProfileMessage(
+                    error.message,
+                    "error"
+                );
+
+            } finally {
+
+                changeButton.disabled = false;
+                changeButton.textContent = "Update Password";
+
+            }
+
+        });
+
+
+        // ESCAPE KEY CLOSES MODAL
+
+        document.addEventListener("keydown", (event) => {
+
+            if (event.key === "Escape") {
+
+                profileModal.classList.remove("active");
+
+            }
+
+        });
+
+
+        // INITIALIZE PROFILE
+
+        if (profileUser) {
+
+            updateProfileDisplay(profileUser);
+
+        }
+
+    </script>
 
 </body>
 
